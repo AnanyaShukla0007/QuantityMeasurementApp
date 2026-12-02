@@ -145,6 +145,9 @@ namespace QuantityMeasurementApp.Business.Services
             double resultValue,
             string resultUnit)
         {
+            // History is a nice-to-have: never let a database hiccup break the calculation itself.
+            try
+            {
             _repository.Save(new QuantityMeasurementEntity
             {
                 Username = username,
@@ -159,6 +162,11 @@ namespace QuantityMeasurementApp.Business.Services
                 ErrorMessage = null,
                 Timestamp = DateTime.UtcNow
             });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"History save skipped: {ex.Message}");
+            }
         }
 
         public List<QuantityMeasurementEntity> GetAllHistory()
