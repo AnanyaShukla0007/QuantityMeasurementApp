@@ -297,6 +297,8 @@ using (var scope = app.Services.CreateScope())
     try
     {
         var db = scope.ServiceProvider.GetRequiredService<QuantityDbContext>();
+        // Fresh databases (e.g. a new Neon project) get every table from the EF migrations.
+        db.Database.Migrate();
 
         db.Database.ExecuteSqlRaw(@"
         CREATE TABLE IF NOT EXISTS ""Measurements"" (
