@@ -299,6 +299,8 @@ using (var scope = app.Services.CreateScope())
         var db = scope.ServiceProvider.GetRequiredService<QuantityDbContext>();
         // Fresh databases (e.g. a new Neon project) get every table from the EF migrations.
         db.Database.Migrate();
+        // The migrations predate the Username column; add it if missing.
+        db.Database.ExecuteSqlRaw("ALTER TABLE \"Measurements\" ADD COLUMN IF NOT EXISTS \"Username\" text NOT NULL DEFAULT 'Guest';");
 
         db.Database.ExecuteSqlRaw(@"
         CREATE TABLE IF NOT EXISTS ""Measurements"" (
